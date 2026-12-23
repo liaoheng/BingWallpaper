@@ -157,13 +157,27 @@ public class WallpaperUtils {
     }
 
     public static File getLocalWallpaperFile(Context context, File file) {
+        File tmp = null;
         try {
-            File wallpaper = FileUtils.createFile(FileUtils.getProjectSpaceCacheDirectory(context, "wallpaper"),
-                    "wallpaper.w");
-            Files.copy(file, wallpaper);
+            File dir = FileUtils.getProjectSpaceCacheDirectory(context, "wallpaper");
+            if (!dir.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                dir.mkdirs();
+            }
+            File wallpaper = new File(dir, "wallpaper.w");
+            tmp = File.createTempFile("wallpaper_", ".tmp", dir);
+            Files.copy(file, tmp);
+            if (!tmp.renameTo(wallpaper)) {
+                Files.copy(tmp, wallpaper);
+            }
             return wallpaper;
         } catch (Exception e) {
             return file;
+        } finally {
+            if (tmp != null && tmp.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                tmp.delete();
+            }
         }
     }
 
