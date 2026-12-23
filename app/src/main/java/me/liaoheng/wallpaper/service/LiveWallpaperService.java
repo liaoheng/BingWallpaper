@@ -550,6 +550,9 @@ public class LiveWallpaperService extends WallpaperService {
                     if (mActionHandler == null) {
                         return;
                     }
+                    if (mBitmapCache != null) {
+                        mBitmapCache.clear();
+                    }
                     mActionHandler.removeMessages(DOWNLOAD_DRAW);
                     mActionHandler.sendDelayed(DOWNLOAD_DRAW, info, DOWNLOAD_DRAW_DELAY);
                 }
